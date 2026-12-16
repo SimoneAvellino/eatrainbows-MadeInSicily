@@ -1,7 +1,18 @@
 import type { Metadata } from 'next';
 
 export const SITE_NAME = 'Made in Sicily · Taormina';
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.madeinsicily.com';
+/**
+ * Public address used for canonical URLs, link previews and the sitemap.
+ * Order: explicit override, then the project's production domain as Vercel
+ * reports it at build time (picks up a custom domain once one is added),
+ * then the current Vercel address.
+ */
+export const SITE_URL = (
+	process.env.NEXT_PUBLIC_SITE_URL ??
+	(process.env.VERCEL_PROJECT_PRODUCTION_URL
+		? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+		: 'https://eatrainbows-made-in-sicily.vercel.app')
+).replace(/\/+$/, '');
 export const OG_LOCALE: Record<'en' | 'it', string> = {
 	en: 'en_US',
 	it: 'it_IT',
