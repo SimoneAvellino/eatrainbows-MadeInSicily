@@ -28,6 +28,8 @@ export type TableItem = {
   paintingTechniqueKey: string; // Translated via i18n (e.g., "tables.painting.hand_painted_glaze")
   image: TableImage;
   formats: TableFormat[];
+  /** Shape of the piece in the photo. Optional: derived from `dimension` when omitted. */
+  shape?: Shape;
 };
 
 export type TablesSection = {

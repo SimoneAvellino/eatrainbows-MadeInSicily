@@ -1,25 +1,34 @@
-/** @format */
-
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
-import en from '@/i18n/dictionaries/en.json';
-import it from '@/i18n/dictionaries/it.json';
-import HomeClient from '@/components/HomeClient';
+import Hero from '@/components/home/Hero';
+import Manifesto from '@/components/home/Manifesto';
+import Turntable from '@/components/home/Turntable';
+import Collections from '@/components/home/Collections';
+import Featured from '@/components/home/Featured';
+import Bespoke from '@/components/home/Bespoke';
+import Atelier from '@/components/home/Atelier';
+import { getLang, translate } from '@/i18n/server';
 import { buildPageMetadata } from '@/lib/utils/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-	const cookieStore = await cookies();
-	const lang = cookieStore.get('lang')?.value === 'it' ? 'it' : 'en';
-	const dict = lang === 'it' ? it : en;
+	const lang = await getLang();
 	return buildPageMetadata({
 		lang,
-		title: dict['meta.home.title'],
-		description: dict['meta.home.description'],
+		title: translate(lang, 'meta.home.title'),
+		description: translate(lang, 'meta.home.description'),
 		path: '/',
-		imagePath: '/assets/images/hero_sicily.webp',
 	});
 }
 
 export default function HomePage() {
-	return <HomeClient />;
+	return (
+		<>
+			<Hero />
+			<Manifesto />
+			<Turntable />
+			<Collections />
+			<Featured />
+			<Bespoke />
+			<Atelier />
+		</>
+	);
 }

@@ -1,115 +1,67 @@
-# Taormina – Lava Stone & Ceramics
+# Made in Sicily · Taormina
 
-A modern, artistic storefront site inspired by Sicilian maiolica. Built with Next.js 15, TypeScript, Tailwind CSS, and Framer Motion.
+Sito della bottega Made in Sicily di Taormina: tavoli in pietra lavica e ceramiche d'arte.
+Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, Framer Motion, Lenis.
 
-## Features
-
-- Home hero with parallax background and scroll indicator
-- Asymmetric photo collage with scroll-reveal
-- Products gallery (justified rows) with hover captions and lightbox
-- Contact page with WhatsApp button and React Hook Form validation
-- Shared header/footer with Sicilian tile-inspired divider
-- SEO metadata and LocalBusiness schema
-- Accessible, mobile-first, and lightweight
-
-## Tech
-
-- Next.js 15 (app router) + React 19
-- TypeScript
-- Tailwind CSS
-- Framer Motion
-- react-photo-album + yet-another-react-lightbox (dynamic import)
-- React Hook Form
-
-## Getting started
-
-1. Install dependencies
+## Avvio
 
 ```bash
 npm install
+npm run dev      # http://localhost:3000
+npm run build    # build di produzione
 ```
 
-2. Run the dev server
+## Struttura
 
-```bash
-npm run dev
-```
+| Percorso | Contenuto |
+| --- | --- |
+| `app/` | Pagine: home, `tables` (catalogo), `tables/[slug]` (scheda tavolo), `selection` (confronto), `contact`, `ceramics`, `artists`, sitemap, robots |
+| `components/home/` | Sezioni della home (Hero, Manifesto, Turntable, Collections, Featured, Bespoke, Atelier) |
+| `components/catalog/` | Catalogo, card, scheda tavolo, pulsante "salva" |
+| `components/selection/` | Selezione salvata nel browser, barra flottante, tabella di confronto |
+| `components/layout/` | Header, footer, smooth scroll, wordmark |
+| `components/ui/` | Icone (set disegnato su misura), animazioni di comparsa, intestazioni di pagina |
+| `lib/data/tables/` | **Dati dei tavoli**, un file per collezione |
+| `lib/catalog.ts` | Genera slug, forme e tavoli in evidenza a partire dai dati |
+| `lib/contact.ts` | Telefoni, email, WhatsApp, indirizzo, orari, social |
+| `i18n/dictionaries/` | Testi in italiano (`it.json`) e inglese (`en.json`) |
+| `styles/globals.css` | Palette, tipografia e componenti base (pulsanti, campi, "palco" dei tavoli) |
 
-3. Open http://localhost:3000
+## Aggiungere un tavolo
 
-## Assets
-
-Place the following images in `public/assets/images/`:
-
-- hero_sicily.jpg — hero background
-- collage_sea.jpg — sea view
-- collage_couple.jpg — couple with scooter
-- collage_car_window.jpg — woman in car
-- tile_palette.jpg — palette reference (optional)
-
-You can add product images later and update the `lib/data/products.ts` file with real dimensions and alt text in Italian and English.
-
-## Update contact info
-
-- Header logo text: `components/Header.tsx`
-- Footer address + socials: `components/Footer.tsx`
-- Contact page phone/email/WhatsApp: `app/contact/page.tsx`
-
-## Add new products
-
-Edit `lib/data/products.ts` and add entries:
+1. Metti la foto scontornata (webp con sfondo trasparente) in `public/assets/images/tables/<collezione>/`.
+2. Aggiungi una voce nel file della collezione in `lib/data/tables/`:
 
 ```ts
 {
-  name: "Tavolo Etna Blu",
-  slug: "tavolo-etna-blu",
-  src: "/assets/images/tavolo-etna-blu.jpg",
-  width: 1600,
-  height: 1200,
-  material: "Pietra lavica smaltata",
-  alt_it: "Tavolo in pietra lavica smaltata blu",
-  alt_en: "Blue glazed lava-stone table",
+  title: 'Nome del tavolo',
+  dimension: 'Ø 60 cm',          // oppure '60 x 60 cm'
+  weight: '17 kg',
+  thickness: '2 cm',
+  paintingTechniqueKey: 'tables.painting.pittura_su_smalto',
+  image: { src: '/assets/images/tables/...webp', width: 500, height: 500, alt_it: '...', alt_en: '...' },
+  formats: [{ shape: 'circle', dimension: { from: 60, to: 150 }, thickness: 3 }],
+  // shape: 'rectangle',          // facoltativo: altrimenti dedotto da `dimension`
 }
 ```
 
-The gallery and lightbox will pick them up automatically.
+Lo slug della pagina (`/tables/nome-del-tavolo`), la sitemap, i filtri per forma e il confronto si aggiornano da soli.
+Per metterlo in evidenza nella home, aggiungi lo slug a `featuredTables` in `lib/catalog.ts`.
 
-## Deployment
+## Selezione e confronto
 
-- Vercel: push to a Git repo and import the project in Vercel.
-- Netlify: use Next 15 adapter or Netlify Next plugin. For static export, consider `next export` (note: some features like lightbox still work client-side; API routes not used).
+I tavoli salvati con il cuore restano nel `localStorage` del browser (chiave `mis.selection.v1`), anche tra più schede.
+Da `/selection` si confrontano fianco a fianco e si inviano su WhatsApp; dal modulo contatti si possono allegare al messaggio.
 
-## Performance tips
+## Contatti e testi
 
-- Use properly sized images and set accurate `width`/`height` in `products.ts`.
-- Prefer `.webp` where possible.
-- Lightbox is dynamically imported to keep the initial bundle small.
+- Telefoni, email, indirizzo, orari, social: `lib/contact.ts`
+- Tutti i testi del sito: `i18n/dictionaries/it.json` e `en.json` (stesse chiavi nei due file)
 
-## Using a downloaded font (next/font/local)
+## Icone dell'app
 
-1. Add your font files to `public/fonts/` (prefer `.woff2`). Example:
+`node scripts/generate-icons.mjs` rigenera favicon e icone (`app/favicon.ico`, `public/icon-*.png`, `public/apple-touch-icon.png`).
 
-- `public/fonts/MyFont-Variable.woff2` (or regular/bold static files)
+## Licenza
 
-2. Use the provided template in `app/fonts.ts`:
-
-- Edit the `src` paths to match your file names.
-- It exports `localSerif` bound to the CSS var `--font-serif`.
-
-3. Wire it in `app/layout.tsx`:
-
-- Replace the Google serif with the local one by importing `localSerif` and applying its variable on `<html>`:
-  - `className={`${localSerif.variable} ${inter.variable}`}`
-
-4. Tailwind mapping is already set in `tailwind.config.ts`:
-
-- `font-serif` resolves to `var(--font-serif)`. Use `className="font-serif"` to apply.
-
-Tips
-
-- Keep `display: "swap"` for better perceived performance.
-- Include sensible fallbacks and verify license terms for the font.
-
-## License
-
-Proprietary for client use.
+Uso riservato al cliente.

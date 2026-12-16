@@ -27,6 +27,7 @@ export const goldenEtna: TablesSection = {
     },
     {
       title: "Pannello Murale",
+      shape: "rectangle",
       dimension: "",
       weight: "",
       thickness: "2 cm",
